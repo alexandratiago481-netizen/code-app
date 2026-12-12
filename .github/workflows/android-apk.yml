@@ -20,6 +20,16 @@ jobs:
           test -f package.json
           test -f pnpm-lock.yaml
 
+      - name: Fix duplicate logo resource
+        run: |
+          sed -i 's#code-app-logo\.png#code-app-logo.webp#g' "app/(tabs)/index.tsx"
+          if grep -rIn "code-app-logo.png" app components lib constants hooks; then
+            echo "ERRO: ainda existe referencia ao code-app-logo.png"
+            exit 1
+          fi
+          rm -f assets/images/code-app-logo.png
+          ls -la assets/images | grep -i "code-app-logo"
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
